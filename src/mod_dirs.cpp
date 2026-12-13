@@ -602,6 +602,37 @@ void Prepare(const fs::path& game, const char* loaderVersion, LogFn log) {
         }
         all.push_back({ id, Lower(id), d, "" });
     }
+    // Steam Workshop: subscribed items land in <library>\steamapps\workshop\content\5275590\<item id>\, in the same
+    // Steam library as the game. A loader package there (a folder with a loader mod.toml, at the item's top or up to two
+    // folders down) loads like one in mods\. Items in the game's own format (machines, sites) are the game's and are left
+    // alone. A folder of the same name in mods\ wins, so a local copy always overrides a subscribed one.
+    {
+        fs::path ws = game.parent_path().parent_path() / "workshop" / "content" / "5275590";
+        int found = 0;
+        std::error_code wec;
+        if (fs::is_directory(ws, wec))
+            for (auto& item : fs::directory_iterator(ws, wec)) {
+                if (!item.is_directory() || Parked(item.path())) continue;
+                std::vector<fs::path> inner;
+                if (IsModDir(item.path())) inner.push_back(item.path());
+                else NestedMods(item.path(), 2, inner);
+                std::sort(inner.begin(), inner.end());
+                for (auto& d : inner) {
+                    std::string fv;
+                    if (TopKey(d / "mod.toml", "format", fv)) continue;   // the game's own format: the game loads it itself
+                    std::string id = U8(d.filename());
+                    if (d == item.path()) id = "workshop_" + U8(item.path().filename());
+                    if (!taken.insert(Lower(id)).second) {
+                        Log("workshop: %s (item %s) is also in mods\\: the mods\\ copy is used", id.c_str(), U8(item.path().filename()).c_str());
+                        continue;
+                    }
+                    Log("workshop: %s loaded from subscribed item %s", id.c_str(), U8(item.path().filename()).c_str());
+                    all.push_back({ id, Lower(id), d, "" });
+                    ++found;
+                }
+            }
+        Log("workshop: %d loader package%s from subscribed Steam Workshop items", found, found == 1 ? "" : "s");
+    }
     // the cache: what is there for zips that are gone (or parked) goes
     std::set<std::wstring> keep;
     for (auto& z : zips) keep.insert(z.stem().wstring());

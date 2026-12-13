@@ -86,7 +86,7 @@ static std::set<std::string> g_seen;
 static std::string U8(const fs::path& p) { auto u = p.generic_u8string(); return std::string(u.begin(), u.end()); }
 static std::string Lower(std::string s) { for (auto& c : s) { c = (char)tolower((unsigned char)c); if (c == '\\') c = '/'; } return s; }
 
-#define LOADER_VERSION "4.0.1"
+#define LOADER_VERSION "4.0.1-caeg.1"   // C.A.E.G. build: veilednet's 4.0.1 + Steam Workshop scan (mod_dirs.cpp)
 static const char kVersionMark[] = "DT-MOD-LOADER-VERSION=" LOADER_VERSION ";";
 
 // Sites a mod ships (mods/<mod>/sites/<site>/<site>.toml) are copied into every player profile's sites
@@ -483,7 +483,7 @@ static void PrepareGame() {
     std::error_code ec;
     fs::create_directories(g_game / "mods", ec);
     g_log = _wfopen((g_game / "mods" / "modloader.log").c_str(), L"w");
-    Log("Dirt Town Mod Loader %s | %s", LOADER_VERSION, kVersionMark);
+    Log("Dirt Town Mod Loader %s (C.A.E.G. build of veilednet's loader, MIT; adds Steam Workshop items) | %s", LOADER_VERSION, kVersionMark);
     cfg::ReadOptions(g_game);
     mods::Prepare(g_game, LOADER_VERSION, Log);
     kit::LoadMods(g_game, g_over, Log);
