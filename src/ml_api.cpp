@@ -203,7 +203,7 @@ std::uintptr_t WalkerImpl(std::uintptr_t s) { return MachineAt(s, (std::int64_t)
 std::uintptr_t ApiWalker(std::uintptr_t s) {
     __try { return WalkerImpl(s); } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
 }
-bool MachPos(std::uintptr_t m, double c3[3]) {             // any machine's position (vtable slot PosSlot(): 22, 23 on 5c25, 24 on 4b79, 28 on 3c34)
+bool MachPos(std::uintptr_t m, double c3[3]) {             // any machine's position (vtable slot PosSlot(): 22, 23 on 5c25, 24 on 4b79, 28 on 3c34 and 25c7)
     alignas(32) double c[4] = {};
     __try { (*(void* (***)(double*, std::uintptr_t))m)[g_posSlot](c, m); } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
     if (!std::isfinite(c[0]) || !std::isfinite(c[1]) || !std::isfinite(c[2])) return false;

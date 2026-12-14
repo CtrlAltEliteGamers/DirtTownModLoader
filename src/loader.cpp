@@ -86,7 +86,7 @@ static std::set<std::string> g_seen;
 static std::string U8(const fs::path& p) { auto u = p.generic_u8string(); return std::string(u.begin(), u.end()); }
 static std::string Lower(std::string s) { for (auto& c : s) { c = (char)tolower((unsigned char)c); if (c == '\\') c = '/'; } return s; }
 
-#define LOADER_VERSION "4.0.0-caeg.1"   // C.A.E.G. build: veilednet's 4.0.0 + Steam Workshop scan (mod_dirs.cpp)
+#define LOADER_VERSION "4.0.0-caeg.2"   // C.A.E.G. build: veilednet's 4.0.0 + Steam Workshop scan (mod_dirs.cpp)
 static const char kVersionMark[] = "DT-MOD-LOADER-VERSION=" LOADER_VERSION ";";
 
 // Sites a mod ships (mods/<mod>/sites/<site>/<site>.toml) are copied into every player profile's sites
